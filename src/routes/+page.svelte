@@ -8,6 +8,7 @@
   import NewGeneration from '../lib/components/NewGeneration.svelte';
   import NorwayMap from '../lib/components/NorwayMap.svelte';
   import RoadToWorldCup from '../lib/components/RoadToWorldCup.svelte';
+  import Milano from '../lib/components/Milano.svelte';
 </script>
 
 <Hero />
@@ -18,6 +19,7 @@
 <NewGeneration />
 <NorwayMap />
 <RoadToWorldCup />
+<Milano />
 
 <style>
   :global(body) {
