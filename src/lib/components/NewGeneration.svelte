@@ -1,30 +1,59 @@
 
 <script lang="ts">
+  import { onMount } from 'svelte';
   import { players, playerSources } from '../data/players';
 
-  // Aktiv spiller
-  let activeIndex = $state(0);
-  let activePlayer = $derived(players[activeIndex]);
+  let section: HTMLElement;
+  let visible = $state(false);
 
-  // Navigasjon mellom spillerne
-  function nextPlayer() {
-    activeIndex = (activeIndex + 1) % players.length;
-  }
+  // Tre profiler fremheves i den fotografiske fortellingen.
+  // Alle seks spillere blir tilgjengelige i kartseksjonen.
+  const featuredPlayers = players.filter((player) =>
+    ['haaland', 'odegaard', 'nusa'].includes(player.id)
+  );
 
-  function previousPlayer() {
-    activeIndex =
-      (activeIndex - 1 + players.length) % players.length;
-  }
+  /**
+   * Lagfoto:
+   * Fotograf, kilde og bruksrettigheter må avklares
+   * før et fotografi legges inn.
+   */
+  const teamPhoto: {
+    image: string | null;
+    credit: string | null;
+    source: string | null;
+  } = {
+    image: null,
+    credit: null,
+    source: null
+  };
 
-  function formatIndex(index: number) {
-    return String(index).padStart(2, '0');
-  }
+  // Aktiver animasjonen når seksjonen kommer inn på skjermen.
+  onMount(() => {
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          visible = true;
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.1 }
+    );
+
+    observer.observe(section);
+
+    return () => observer.disconnect();
+  });
 </script>
 
-<section class="generation-section">
-  <div class="content">
+<section
+  class="generation-section"
+  class:visible
+  bind:this={section}
+>
 
-    <!-- Introduksjon -->
+  <!-- Introduksjon -->
+  <div class="content introduction">
+
     <p class="eyebrow">05 / En ny generasjon</p>
 
     <h2>
@@ -36,152 +65,114 @@
       Mens en hel generasjon supportere ventet,
       vokste en ny generasjon fotballspillere frem.
       Fra lokale fotballbaner til Europas største arenaer.
-      De skulle bli en del av historien Norge hadde
-      ventet på så lenge.
     </p>
 
-    <!-- Aktiv spiller -->
-    <div class="player-feature">
+  </div>
 
-      {#key activePlayer.id}
+  <!-- Stort fotografisk avbrekk -->
+  <figure class="team-figure">
 
-        <!-- Fotografisk område -->
-        <figure class="player-figure">
-          <div class="player-visual">
+    {#if teamPhoto.image}
 
-            {#if activePlayer.image}
-              <img
-                src={activePlayer.image}
-                alt={activePlayer.name}
-                loading="lazy"
-              />
-            {:else}
-              <!-- Midlertidig plassholder -->
-              <div class="placeholder">
-                <span class="placeholder-name">
-                  {activePlayer.shortName}
-                </span>
+      <img
+        src={teamPhoto.image}
+        alt="Det norske herrelandslaget i fotball"
+        loading="lazy"
+      />
 
-                <span class="placeholder-label">
-                  Norge / {activePlayer.role}
-                </span>
-              </div>
+    {:else}
+
+      <!-- Midlertidig plassholder for lagfoto -->
+      <div class="team-placeholder">
+        <span>NORGE</span>
+        <p>Lagfoto kommer</p>
+      </div>
+
+    {/if}
+
+    {#if teamPhoto.credit}
+      <figcaption>
+        Foto: {teamPhoto.credit}
+      </figcaption>
+    {/if}
+
+  </figure>
+
+  <div class="content">
+
+    <!-- Fotografiske spillerprofiler -->
+    <div class="player-editorial">
+
+      {#each featuredPlayers as player, index (player.id)}
+
+        <article
+          class="player-story"
+          style:--delay={`${index * 150}ms`}
+        >
+
+          <figure class="player-figure">
+
+            <div class="player-image">
+
+              {#if player.image}
+
+                <img
+                  src={player.image}
+                  alt={player.name}
+                  loading="lazy"
+                />
+
+              {:else}
+
+                <div class="player-placeholder">
+                  <span>{player.shortName}</span>
+                </div>
+
+              {/if}
+
+            </div>
+
+            {#if player.image && player.imageCredit}
+              <figcaption>
+                Foto: {player.imageCredit}
+              </figcaption>
             {/if}
+
+          </figure>
+
+          <div class="player-text">
+
+            <p class="player-role">
+              {player.role}
+            </p>
+
+            <h3>{player.name}</h3>
+
+            <p class="player-description">
+              {player.description}
+            </p>
 
           </div>
 
-          {#if activePlayer.image && activePlayer.imageCredit}
-            <figcaption>
-              Foto: {activePlayer.imageCredit}
-            </figcaption>
-          {/if}
-        </figure>
+        </article>
 
-        <!-- Spillerinformasjon -->
-        <div class="player-information">
-
-          <p class="player-role">
-            {activePlayer.role}
-          </p>
-
-          <h3>{activePlayer.name}</h3>
-
-          <p class="player-description">
-            {activePlayer.description}
-          </p>
-
-          <dl class="player-details">
-
-            <div class="detail">
-              <dt>Født</dt>
-              <dd>{activePlayer.birthYear}</dd>
-            </div>
-
-            <div class="detail">
-              <dt>Posisjon</dt>
-              <dd>{activePlayer.position}</dd>
-            </div>
-
-            <div class="detail">
-              <dt>Moderklubb</dt>
-              <dd>{activePlayer.youthClub}</dd>
-            </div>
-
-            <div class="detail">
-              <dt>Fotballkrets</dt>
-              <dd>{activePlayer.region}</dd>
-            </div>
-
-          </dl>
-
-        </div>
-
-      {/key}
-
-    </div>
-
-    <!-- Spillervelger -->
-    <div
-      class="player-navigation"
-      role="group"
-      aria-label="Velg landslagsspiller"
-    >
-      {#each players as player, index (player.id)}
-        <button
-          type="button"
-          class:active={activeIndex === index}
-          aria-pressed={activeIndex === index}
-          onclick={() => activeIndex = index}
-        >
-          {player.shortName}
-        </button>
       {/each}
-    </div>
-
-    <!-- Navigasjon -->
-    <div class="navigation-footer">
-
-      <p class="player-count">
-        <span>{formatIndex(activeIndex + 1)}</span>
-        / {formatIndex(players.length)}
-      </p>
-
-      <div class="arrows">
-
-        <button
-          type="button"
-          onclick={previousPlayer}
-          aria-label="Forrige spiller"
-        >
-          ←
-        </button>
-
-        <button
-          type="button"
-          onclick={nextPlayer}
-          aria-label="Neste spiller"
-        >
-          →
-        </button>
-
-      </div>
 
     </div>
 
-    <!-- Kilder og metode -->
+    <!-- Kilder -->
     <div class="source">
 
       <p>
-        Spillerne er et redaksjonelt utvalg fra den
-        norske landslagsgenerasjonen. Spillerbeskrivelsene
-        er egen redaksjonell tekst. Spilleropplysningene
-        kvalitetssikres før publisering.
+        Tre spillerprofiler er fremhevet som et
+        redaksjonelt utvalg. Beskrivelsene er egen tekst.
       </p>
 
       <p>
         Kilder:
 
         {#each playerSources as source, index (source.url)}
+
           {#if index > 0}
             <span> / </span>
           {/if}
@@ -190,35 +181,64 @@
           <a href={source.url} target="_blank" rel="noopener noreferrer">
             {source.name}
           </a>
-        {/each}
 
+        {/each}
       </p>
 
-      {#if activePlayer.image && activePlayer.imageSource}
+      {#if teamPhoto.image && teamPhoto.source}
         <p>
           <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
-          <a href={activePlayer.imageSource} target="_blank" rel="noopener noreferrer">
-            Bildekilde: {activePlayer.name}
+          <a href={teamPhoto.source} target="_blank" rel="noopener noreferrer">
+            Bildekilde: Lagfoto
           </a>
         </p>
       {/if}
 
+      {#each featuredPlayers as player (player.id)}
+        {#if player.image && player.imageSource}
+          <p>
+            <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
+            <a href={player.imageSource} target="_blank" rel="noopener noreferrer">
+              Bildekilde: {player.name}
+            </a>
+          </p>
+        {/if}
+      {/each}
+
+    </div>
+
+    <!-- Overgang til kartseksjonen -->
+    <div class="transition">
+
+      <p class="eyebrow">Fra breddefotball til landslaget</p>
+
+      <h4>
+        Alle startet<br />
+        <span>et sted.</span>
+      </h4>
+
+      <span class="transition-arrow" aria-hidden="true">
+        ↓
+      </span>
+
     </div>
 
   </div>
+
 </section>
 
 <style>
-  /* Seksjon og layout */
+  /* Seksjon */
 
   .generation-section {
     background: #0b1018;
     color: #f9f8f5;
-    padding: clamp(5rem, 10vw, 10rem) 2rem;
+    padding-top: clamp(5rem, 10vw, 10rem);
   }
 
   .content {
     max-width: 1200px;
+    padding: 0 2rem;
     margin: 0 auto;
   }
 
@@ -234,53 +254,62 @@
   h2 {
     font-family: 'Bebas Neue', sans-serif;
     font-size: clamp(4rem, 10vw, 10rem);
-    font-weight: 400;
     line-height: 0.9;
+    font-weight: 400;
     margin: 3rem 0;
   }
 
-  h2 span {
+  h2 span,
+  h4 span {
     color: #e43a50;
   }
 
   .intro {
     color: #c4c8ce;
-    max-width: 650px;
     font-size: 1.15rem;
     line-height: 1.8;
+    max-width: 650px;
   }
 
-  /* Spillervisning */
+  /* Lagfoto i full bredde */
 
-  .player-feature {
-    display: grid;
-    grid-template-columns: 1.1fr 0.9fr;
-    align-items: center;
-    gap: clamp(2rem, 6vw, 6rem);
-    margin-top: 5rem;
+  .team-figure {
+    margin: 5rem 0;
   }
 
-  /* Fotografier */
-
-  .player-figure {
-    min-width: 0;
-    margin: 0;
-  }
-
-  .player-visual {
-    position: relative;
-    aspect-ratio: 4 / 5;
-    overflow: hidden;
-    background: #131b26;
-    animation: reveal 0.6s ease both;
-  }
-
-  .player-visual img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: center top;
+  .team-figure img {
     display: block;
+    width: 100%;
+    aspect-ratio: 21 / 9;
+    object-fit: cover;
+    object-position: center;
+  }
+
+  .team-placeholder {
+    aspect-ratio: 21 / 9;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    background: linear-gradient(
+      145deg,
+      #202b3a,
+      #101722
+    );
+  }
+
+  .team-placeholder span {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(5rem, 18vw, 18rem);
+    color: #ba1735;
+    line-height: 1;
+  }
+
+  .team-placeholder p {
+    color: #a0a7b2;
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+    font-size: 0.7rem;
   }
 
   figcaption {
@@ -289,193 +318,99 @@
     margin-top: 0.75rem;
   }
 
-  /* Midlertidig bildeplassholder */
+  .team-figure figcaption {
+    padding: 0 2rem;
+  }
 
-  .placeholder {
-    position: relative;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+  /* Fotografiske spillerprofiler */
+
+  .player-editorial {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(1.5rem, 4vw, 3rem);
+    margin-top: 6rem;
+  }
+
+  .player-story {
+    min-width: 0;
+  }
+
+  .visible .player-story {
+    animation: reveal 0.8s ease both;
+    animation-delay: var(--delay);
+  }
+
+  .player-figure {
+    margin: 0;
+  }
+
+  .player-image {
+    aspect-ratio: 3 / 4;
+    background: #17212f;
+    overflow: hidden;
+  }
+
+  .player-image img {
+    display: block;
     width: 100%;
     height: 100%;
+    object-fit: cover;
+    object-position: center top;
+  }
+
+  .player-placeholder {
+    height: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
     background: linear-gradient(
       145deg,
       #202b3a,
-      #0d131d
+      #101722
     );
   }
 
-  .placeholder-name {
+  .player-placeholder span {
     font-family: 'Bebas Neue', sans-serif;
-    font-size: clamp(2rem, 5vw, 6rem);
-    font-weight: 400;
+    font-size: clamp(2rem, 4vw, 4.5rem);
     color: #ba1735;
     text-transform: uppercase;
-    text-align: center;
-    overflow-wrap: anywhere;
-    padding: 1rem;
   }
 
-  .placeholder-label {
-    position: absolute;
-    bottom: 2rem;
-    left: 2rem;
-    color: #a0a7b2;
-    font-size: 0.7rem;
-    text-transform: uppercase;
-    letter-spacing: 0.2em;
-  }
-
-  /* Spillerinformasjon */
-
-  .player-information {
-    min-width: 0;
-    animation: reveal 0.6s ease both;
+  .player-text {
+    margin-top: 1.5rem;
   }
 
   .player-role {
     color: #e43a50;
+    font-size: 0.7rem;
     text-transform: uppercase;
-    letter-spacing: 0.2em;
-    font-size: 0.75rem;
-    font-weight: 600;
+    letter-spacing: 0.18em;
   }
 
   h3 {
     font-family: 'Bebas Neue', sans-serif;
-    font-size: clamp(3rem, 6vw, 6rem);
     font-weight: 400;
-    line-height: 0.95;
-    margin: 1.5rem 0;
+    font-size: clamp(2rem, 3.5vw, 3.5rem);
+    line-height: 1;
+    margin: 1rem 0;
   }
 
   .player-description {
     color: #c4c8ce;
-    font-size: 1.1rem;
-    line-height: 1.8;
-    min-height: 8rem;
-  }
-
-  /* Spilleropplysninger */
-
-  .player-details {
-    margin: 2rem 0 0;
-  }
-
-  .detail {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-    padding: 1rem 0;
-    border-top: 1px solid #303744;
-  }
-
-  dt {
-    color: #a0a7b2;
-    font-size: 0.75rem;
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
-  }
-
-  dd {
-    color: #f9f8f5;
     font-size: 0.95rem;
-    margin: 0;
-    text-align: right;
-  }
-
-  /* Spillernavigasjon */
-
-  .player-navigation {
-    display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    border-bottom: 1px solid #303744;
-    margin-top: 3rem;
-  }
-
-  button {
-    font-family: inherit;
-    cursor: pointer;
-    transition:
-      color 0.2s ease,
-      background 0.2s ease;
-  }
-
-  .player-navigation button {
-    background: transparent;
-    color: #a0a7b2;
-    border: none;
-    border-bottom: 2px solid transparent;
-    font-size: 0.9rem;
-    padding: 1.25rem 0.5rem;
-  }
-
-  .player-navigation button:hover {
-    color: #f9f8f5;
-  }
-
-  .player-navigation button.active {
-    border-bottom-color: #e43a50;
-    color: #f9f8f5;
-  }
-
-  button:focus-visible {
-    outline: 2px solid #f9f8f5;
-    outline-offset: 3px;
-  }
-
-  /* Navigasjonsfooter */
-
-  .navigation-footer {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-top: 1.5rem;
-  }
-
-  .player-count {
-    color: #a0a7b2;
-    font-size: 0.85rem;
-    letter-spacing: 0.15em;
-    font-variant-numeric: tabular-nums;
-  }
-
-  .player-count span {
-    color: #f9f8f5;
-  }
-
-  .arrows {
-    display: flex;
-    gap: 0.75rem;
-  }
-
-  .arrows button {
-    background: transparent;
-    color: #f9f8f5;
-    border: 1px solid #303744;
-    width: 48px;
-    height: 48px;
-    font-size: 1.3rem;
-  }
-
-  .arrows button:hover {
-    background: #202b3a;
+    line-height: 1.8;
   }
 
   /* Kilder */
 
   .source {
+    border-top: 1px solid #303744;
     margin-top: 4rem;
     padding-top: 1.5rem;
-    border-top: 1px solid #303744;
     color: #a0a7b2;
     font-size: 0.75rem;
     line-height: 1.7;
-  }
-
-  .source p {
-    max-width: 850px;
   }
 
   .source a {
@@ -487,12 +422,34 @@
     color: #f9f8f5;
   }
 
-  /* Animasjon */
+  /* Overgang til norgeskartet */
+
+  .transition {
+    text-align: center;
+    padding: clamp(6rem, 15vw, 15rem) 0;
+  }
+
+  h4 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(4rem, 10vw, 10rem);
+    font-weight: 400;
+    line-height: 0.9;
+    margin: 2rem 0;
+  }
+
+  .transition-arrow {
+    display: inline-block;
+    color: #a0a7b2;
+    font-size: 2rem;
+    margin-top: 2rem;
+  }
+
+  /* Animasjoner */
 
   @keyframes reveal {
     from {
       opacity: 0;
-      transform: translateY(12px);
+      transform: translateY(20px);
     }
 
     to {
@@ -505,7 +462,11 @@
 
   @media (max-width: 768px) {
     .generation-section {
-      padding: 5rem 1.25rem;
+      padding-top: 5rem;
+    }
+
+    .content {
+      padding: 0 1.25rem;
     }
 
     h2 {
@@ -517,51 +478,33 @@
       font-size: 1rem;
     }
 
-    .player-feature {
+    .team-figure {
+      margin: 3rem 0;
+    }
+
+    .team-figure img,
+    .team-placeholder {
+      aspect-ratio: 4 / 3;
+    }
+
+    .player-editorial {
       grid-template-columns: 1fr;
-      gap: 2rem;
+      gap: 3rem;
       margin-top: 3rem;
     }
 
-    .player-visual {
-      aspect-ratio: 4 / 4.5;
+    .player-placeholder span {
+      font-size: clamp(3rem, 12vw, 6rem);
     }
 
-    .placeholder-name {
-      font-size: clamp(3rem, 14vw, 6rem);
-    }
-
-    .player-description {
-      font-size: 1rem;
-      min-height: 0;
-    }
-
-    .player-navigation {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      row-gap: 0.5rem;
-    }
-
-    .player-navigation button {
-      font-size: 0.8rem;
-      padding: 1rem 0.25rem;
-    }
-
-    .placeholder-label {
-      bottom: 1.25rem;
-      left: 1.25rem;
+    .transition {
+      padding: 6rem 0;
     }
   }
 
-  /* Redusert bevegelse */
-
   @media (prefers-reduced-motion: reduce) {
-    .player-visual,
-    .player-information {
+    .visible .player-story {
       animation: none;
-    }
-
-    button {
-      transition: none;
     }
   }
 </style>

@@ -6,6 +6,7 @@
   import FifaRanking from '../lib/components/FifaRanking.svelte';
   import Coaches from '../lib/components/Coaches.svelte';
   import NewGeneration from '../lib/components/NewGeneration.svelte';
+  import NorwayMap from '../lib/components/NorwayMap.svelte';
 </script>
 
 <Hero />
@@ -14,6 +15,7 @@
 <FifaRanking />
 <Coaches />
 <NewGeneration />
+<NorwayMap />
 
 <style>
   :global(body) {
