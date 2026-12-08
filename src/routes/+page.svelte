@@ -7,6 +7,7 @@
   import Coaches from '../lib/components/Coaches.svelte';
   import NewGeneration from '../lib/components/NewGeneration.svelte';
   import NorwayMap from '../lib/components/NorwayMap.svelte';
+  import RoadToWorldCup from '../lib/components/RoadToWorldCup.svelte';
 </script>
 
 <Hero />
@@ -16,6 +17,7 @@
 <Coaches />
 <NewGeneration />
 <NorwayMap />
+<RoadToWorldCup />
 
 <style>
   :global(body) {
