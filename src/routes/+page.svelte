@@ -5,6 +5,7 @@
   import Qualifications from '../lib/components/Qualifications.svelte';
   import FifaRanking from '../lib/components/FifaRanking.svelte';
   import Coaches from '../lib/components/Coaches.svelte';
+  import NewGeneration from '../lib/components/NewGeneration.svelte';
 </script>
 
 <Hero />
@@ -12,6 +13,7 @@
 <Qualifications />
 <FifaRanking />
 <Coaches />
+<NewGeneration />
 
 <style>
   :global(body) {
@@ -20,3 +22,5 @@
     background: #0b1018;
   }
 </style>
+
+

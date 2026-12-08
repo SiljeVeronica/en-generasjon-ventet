@@ -64,3 +64,4 @@ export const rankingSource = {
   updated: '2026-11-25',
   methodology: 'Siste publiserte ranking hvert kalenderår.'
 };
+
