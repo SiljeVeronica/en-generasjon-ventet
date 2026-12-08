@@ -9,6 +9,7 @@
   import NorwayMap from '../lib/components/NorwayMap.svelte';
   import RoadToWorldCup from '../lib/components/RoadToWorldCup.svelte';
   import Milano from '../lib/components/Milano.svelte';
+  import WorldCup from '../lib/components/WorldCup.svelte';
 </script>
 
 <Hero />
@@ -20,6 +21,7 @@
 <NorwayMap />
 <RoadToWorldCup />
 <Milano />
+<WorldCup />¨
 
 <style>
   :global(body) {

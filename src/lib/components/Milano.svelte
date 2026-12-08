@@ -305,24 +305,9 @@
         </div>
 
       </div>
-
+    
     </div>
 
-    <!-- Avsluttende overgang -->
-    <div class="ending">
-
-      <p class="eyebrow">1998 – 2026</p>
-
-      <h2>
-        En generasjon<br />
-        ventet.
-      </h2>
-
-      <p class="ending-accent">
-        Ventetiden er over.
-      </p>
-
-    </div>
 
     <!-- Kilder -->
     <div class="sources">
@@ -693,25 +678,6 @@
     letter-spacing: 0.12em;
   }
 
-  /* Avslutning */
-
-  .ending {
-    min-height: 85svh;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    text-align: center;
-    padding: 5rem 0;
-  }
-
-  .ending-accent {
-    font-family: 'Bebas Neue', sans-serif;
-    font-size: clamp(2.5rem, 6vw, 6rem);
-    color: #e43a50;
-    line-height: 1;
-    margin: 1rem 0;
-  }
 
   /* Kilder */
 
