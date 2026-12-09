@@ -1,56 +1,56 @@
-# sv
+# En generasjon ventet
 
-Everything you need to build a Svelte project, powered by [`sv`](https://github.com/sveltejs/cli).
+An interactive digital story about Norway's return to the FIFA World Cup after 28 years.
 
-## Creating a project
+The project combines data visualization, scrollytelling and editorial design, inspired by modern digital journalism. The story explores the history of the Norwegian men's national football team from 1998 to 2026.
 
-If you're seeing this, you've probably already done this step. Congrats!
+**Status: Work in progress**
 
-```sh
-# create a new project
-npx sv create my-app
-```
+## Features
 
-To recreate this project with the same configuration:
+- Scroll-driven storytelling and animations
+- Interactive FIFA ranking and coaching statistics
+- Geographical visualization of players' football roots
+- Animated qualification statistics
+- Interactive reconstruction of the decisive match in Milan
+- Responsive editorial design
 
-```sh
-# recreate this project
-npx sv@1.7.1 create --template minimal --types ts --add prettier eslint --install npm en-generasjon-ventet
-```
+## Tech stack
 
-## Adding features
+- Svelte & SvelteKit
+- TypeScript
+- D3.js
+- GeoJSON & TopoJSON
+- CSS
 
-Add features to your project with `sv add`:
+## Getting started
 
-```sh
-npx sv add
-```
-
-For example, to add Tailwind CSS:
-
-```sh
-npx sv add tailwindcss
-```
-
-## Developing
-
-Once you've created a project and installed dependencies with `npm install` (or `pnpm install` or `yarn`), start a development server:
-
-```sh
+```bash
+npm install
 npm run dev
-
-# or start the server and open the app in a new browser tab
-npm run dev -- --open
 ```
 
-## Building
+## Development roadmap
 
-To create a production version of your app:
+- [x] Core narrative and components
+- [x] Interactive data visualizations
+- [x] Scroll-driven storytelling
+- [ ] Visual and editorial refinement
+- [ ] Photography and image permissions
+- [ ] Data verification
+- [ ] Accessibility and performance testing
+- [ ] Deployment
 
-```sh
-npm run build
-```
+## Data sources
 
-You can preview the production build with `npm run preview`.
+UEFA, FIFA, NFF, RSSSF and Natural Earth. Source references are included in the relevant data files. Further verification is ongoing.
 
-> To deploy your app, you may need to install an [adapter](https://svelte.dev/docs/kit/adapters) for your target environment.
+## Development approach
+
+Built as an independent portfolio project using AI-assisted development, with a focus on interactive storytelling, frontend development and data visualization.
+
+## Author
+
+Silje Veronica Følsvik
+
+---
